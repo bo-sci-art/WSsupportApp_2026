@@ -60,14 +60,36 @@
   }
   function initMap() {
     var bounds = L.latLngBounds(B.areaBounds());
-    // 地図はオレンジの枠（綱島・日吉周辺）にぴったり合わせて固定する。
-    // ずらす・拡大・縮小はできない（縮尺を変えると使いにくいため）。zoomSnap 0 で枠が地図いっぱいに入る縮尺にする
+    // 地図は、はじめはオレンジの枠（綱島・日吉周辺）にぴったり合わせる。
+    // 拡大はできる（2本の指・＋ボタン）。枠より小さくする（縮小しすぎる）ことと、枠の外へずらすことはできない（2026/12/10）
+    // zoomSnap 0 で、枠が地図いっぱいに入る縮尺を「いちばん小さい縮尺」にする
     map = L.map('map', {
-      zoomSnap: 0, zoomControl: false, dragging: false, touchZoom: false, scrollWheelZoom: false,
-      doubleClickZoom: false, boxZoom: false, keyboard: false, tap: true
+      zoomSnap: 0, zoomDelta: 1, maxZoom: 18, zoomControl: true, boxZoom: false, keyboard: false, tap: true,
+      maxBounds: bounds.pad(0.02), maxBoundsViscosity: 1
     });
-    var fit = function () { map.invalidateSize(); map.fitBounds(bounds, { padding: [8, 8], animate: false }); };
+    // 枠がちょうど入る縮尺を、いちばん小さい縮尺にする
+    var applyMinZoom = function () {
+      map.invalidateSize();
+      var z = map.getBoundsZoom(bounds, false, L.point(16, 16));
+      map.setMinZoom(z);
+      return z;
+    };
+    var fit = function () { applyMinZoom(); map.fitBounds(bounds, { padding: [8, 8], animate: false }); };
     fit();
+    // 「枠の全体」ボタン：拡大したあと、枠の全体の表示にもどす
+    var FitCtl = L.Control.extend({
+      options: { position: 'topleft' },
+      onAdd: function () {
+        var btn = L.DomUtil.create('button', 'map-fit-btn');
+        btn.type = 'button';
+        btn.textContent = '枠の全体';
+        btn.title = '枠の全体を表示する';
+        L.DomEvent.disableClickPropagation(btn);
+        L.DomEvent.on(btn, 'click', function (ev) { L.DomEvent.stop(ev); fit(); });
+        return btn;
+      }
+    });
+    map.addControl(new FitCtl());
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap contributors', maxZoom: 19
     }).addTo(map);
@@ -90,8 +112,12 @@
     if (state.confirmed) {
       confirmedMarker = L.marker([state.confirmed.lat, state.confirmed.lon], { icon: pin('pin--ok') }).addTo(map);
     }
-    // 画面の大きさや向きが変わったら、枠に合わせ直す
-    if (window.ResizeObserver) new ResizeObserver(fit).observe($('map'));
+    // 画面の大きさや向きが変わったら、いちばん小さい縮尺を計り直す（拡大していなければ、枠に合わせ直す）
+    if (window.ResizeObserver) new ResizeObserver(function () {
+      var wasMin = map.getZoom() <= map.getMinZoom() + 0.01;
+      var z = applyMinZoom();
+      if (wasMin || map.getZoom() < z) fit();
+    }).observe($('map'));
   }
 
   function renderLoc() {

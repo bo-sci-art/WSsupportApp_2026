@@ -63,7 +63,7 @@
       row('いつの行動か', a.phases.length ? a.phases.map(function (v) { return '<span class="cf-tag">' + esc(B.phaseLabel(v)) + '</span>'; }).join('') : NONE_SEL, 'artwork#f-phases', !a.phases.length),
       row('ペンネーム', a.name ? text(a.name, 'cf-v-name') : NONE, 'artwork#f-name', !a.name),
       row('題材にした災害', data.hazards.length ? data.hazards.map(function (v) { return '<span class="cf-tag cf-tag--hz">' + esc(v) + '</span>'; }).join('') : NONE_SEL, 'place', !data.hazards.length),
-      row('作品の地点', data.location ? '<div class="cf-minimap" id="miniMap" aria-label="地点の地図"></div>' : NONE_SEL, 'place', !data.location, 'cf-row--map'),
+      row('作品の対象地点／区域', data.location ? '<div class="cf-minimap" id="miniMap" aria-label="地点の地図"></div>' : NONE_SEL, 'place', !data.location, 'cf-row--map'),
       row('WS', data.ws ? esc(B.wsName(data.ws)) : '<span class="cf-none cf-none--err">WS 名がありません。運営スタッフに声をかけてください</span>', null, !data.ws)
     ].join('');
     var list = $('summaryList');
@@ -91,7 +91,7 @@
     if (!a.phases.length) m.push('いつの行動か');
     if (!a.name) m.push('ペンネーム');
     if (!data.hazards.length) m.push('題材にした災害');
-    if (!data.location) m.push('作品の地点');
+    if (!data.location) m.push('作品の対象地点／区域');
     return m;
   }
 
@@ -165,7 +165,7 @@
         showClosed();
       } else if (res.status === 400 && json && json.error === 'location out of area') {
         setButton('error');
-        setStatus('error', '作品の地点が範囲（綱島・日吉周辺）の外です。「作品の地点」の「直す」から置き直してください。');
+        setStatus('error', '作品の対象地点が範囲（綱島・日吉周辺）の外です。「作品の対象地点／区域」の「直す」から置き直してください。');
       } else {
         setButton('error');
         setStatus('error', '登録できませんでした。運営スタッフに声をかけてください（' + ((json && json.error) ? json.error : 'status ' + res.status) + '）');

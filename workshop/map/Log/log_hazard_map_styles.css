@@ -54,3 +54,10 @@ body.log-page { display: flex; flex-direction: column; height: 100%; overflow: h
   .log-panel { max-height: 52vh; }
   .log-map { min-height: 320px; }
 }
+
+/* 「枠の全体」ボタン（拡大したあと、枠の全体の表示にもどす。2026/12/10） */
+.map-fit-btn {
+  margin-top: 8px !important; min-height: 40px; padding: 4px 12px; border-radius: 8px;
+  border: 2px solid rgba(0,0,0,.2); background: #fff; color: var(--ai); font-weight: 700; font-size: .9rem; cursor: pointer;
+}
+.leaflet-touch .leaflet-bar a { width: 40px; height: 40px; line-height: 40px; font-size: 22px; }

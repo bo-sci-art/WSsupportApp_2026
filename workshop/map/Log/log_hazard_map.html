@@ -16,7 +16,7 @@
   </script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="../../common/styles.css?v=r1212-1">
-  <link rel="stylesheet" href="./log_hazard_map_styles.css?v=r1212-1">
+  <link rel="stylesheet" href="./log_hazard_map_styles.css?v=r1212-2">
 </head>
 <body class="log-page">
   <main class="log-grid">
@@ -27,8 +27,8 @@
       <div class="hazard-grid" id="hazardSelection"></div>
       <p class="log-error" id="hazardValidation" hidden>⚠️ 災害を1つ以上選んでください</p>
 
-      <h2 class="log-h log-h--gap">作品の対象地点 <span class="req">必須</span></h2>
-      <p class="log-desc">地図の<b>枠の中</b>をタップしてピンを置き、「この地点に決定する」を押してください。枠は綱島・日吉周辺です。</p>
+      <h2 class="log-h log-h--gap">作品の対象地点／区域 <span class="req">必須</span></h2>
+      <p class="log-desc">地図の<b>枠の中</b>をタップしてピンを置き、「この地点に決定する」を押してください。枠は綱島・日吉周辺です。2本の指で広げると拡大できます。</p>
       <div class="loc-box" id="locBox">
         <p class="loc-status" id="locStatus">まだ地点を決めていません</p>
         <button type="button" class="loc-btn" id="confirmLocationBtn" hidden>この地点に決定する</button>
@@ -47,7 +47,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script src="../../common/config.js?v=r1212-2"></script>
   <script src="../../common/progress.js?v=r1212-1"></script>
-  <script src="./log_hazard_map_script.js?v=r1212-2"></script>
+  <script src="./log_hazard_map_script.js?v=r1212-3"></script>
   <script src="../../common/nav.js?v=r1212-1"></script>
 </body>
 </html>
