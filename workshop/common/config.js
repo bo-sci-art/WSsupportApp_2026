@@ -2,11 +2,12 @@
 // アプリ全体の設定。値を変えるのは、たいていこのファイルだけでよい。
 //
 // ■ どの WS の作品か（ws）
-//   スタート画面を URL に ?ws=<WSの名前> をつけて開く（例：…/workshop/start/?ws=20261212）。
-//   名前は半角の英数字・ハイフン・アンダーバー（40文字まで）。その iPad に覚えられ、登録する作品につく。
-//   一度覚えた iPad は、?ws なしで開いても覚えている WS で登録できる（スタート画面の右下に WS 名が出る）。
+//   ふつうは「はじめる」を押した日（日本時間）の8桁が、自動で WS の名前になる（例：2026/12/12 → 20261212）。
+//   URL も設定もいらない。作品の WS は「はじめる」を押したときに決まり、日をまたいで「つづきから」再開しても変わらない。
+//   同じ日に2回 WS をするときなど、別の名前にしたいときだけ、スタート画面を ?ws=<名前> で開く（例：?ws=20261212-pm）。
+//   名前は半角の英数字・ハイフン・アンダーバー（40文字まで）。?ws で開いた名前は、その日のうちだけその iPad で使われる。
 //   防災行動マップは …/workshop/present/?ws=20261212 でその WS の作品だけ、?ws をつけなければ全部の作品を出す。
-//   WS_NAMES に書いておくと、画面にその名前で出る（書いていなければ ws の値をそのまま出す）。
+//   WS_NAMES に書いておくと、画面にその名前で出る（書いていない8桁の日付は「2026/12/12 WS」のように出す）。
 //
 // ■ 作品の受け付け
 //   REGISTRATION_OPEN を false にすると、スタート画面は「防災行動マップを見る」だけになり、登録できなくなる。
@@ -63,12 +64,14 @@ var REGISTRATION_OPEN = true;
   // 端末に保存する名前（スタート画面の「さいしょから」で消すもの）
   var LS_KEYS = ['bosai_hazardMapLog', 'bosai_marblingLog', 'bosai_collageLog', 'bosai_artworkSubmit',
                  'bosai_artworkImage', 'bosai_artworkImageExt', 'bosai_pendingArtworkSubmitPayload',
-                 'bosai_lastSubmittedArtworkId', 'bosai_wsResumePage'];
+                 'bosai_lastSubmittedArtworkId', 'bosai_wsResumePage', 'bosai_sessionWs'];
   var IDB_NAME = 'bosai_ws_art_db';
   var IDB_KEYS = ['latest_marbling_base', 'collage_stamps', 'artwork_image'];
 
   var WS_RE = /^[A-Za-z0-9_-]{1,40}$/;
-  var LS_WS = 'bosai_ws';
+  var LS_WS = 'bosai_ws', LS_WS_DATE = 'bosai_wsDate', LS_SESSION_WS = 'bosai_sessionWs';
+  // 今日（日本時間）の8桁。iPad の時計が日本時間でなくても、UTC から +9 時間で数える
+  function todayWs() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, ''); }
 
   var url = DEFAULT_WORKER;
   try {
@@ -116,10 +119,25 @@ var REGISTRATION_OPEN = true;
       return url.replace(/\/+$/, '') + '/' + String(rel).replace(/^\/+/, '');
     },
     wsOk: function (v) { return typeof v === 'string' && WS_RE.test(v); },
-    wsName: function (v) { return (v && WS_NAMES[v]) || v || ''; },
-    // この iPad に覚えている WS（スタート画面で ?ws= から覚える）
-    currentWs: function () { var v = lsGet(LS_WS); return WS_RE.test(v || '') ? v : null; },
-    setWs: function (v) { try { localStorage.setItem(LS_WS, v); } catch (e) {} },
+    // 画面に出す WS の名前：WS_NAMES にあればその名前、8桁の日付なら「2026/12/12 WS」、ほかは ws の値のまま
+    wsName: function (v) {
+      if (!v) return '';
+      if (WS_NAMES[v]) return WS_NAMES[v];
+      var m = /^(\d{4})(\d{2})(\d{2})$/.exec(v);
+      return m ? (+m[1]) + '/' + (+m[2]) + '/' + (+m[3]) + ' WS' : v;
+    },
+    // 今日（日本時間）の8桁。ふつうはこれが WS の名前になる
+    todayWs: todayWs,
+    // これから「はじめる」ときに使う WS：その日に ?ws= で開いた名前があればそれ、なければ今日の日付
+    currentWs: function () {
+      var v = lsGet(LS_WS), d = lsGet(LS_WS_DATE);
+      return (WS_RE.test(v || '') && d === todayWs()) ? v : todayWs();
+    },
+    // スタート画面を ?ws= で開いたときに、その日のうちだけ覚える
+    setWs: function (v) { try { localStorage.setItem(LS_WS, v); localStorage.setItem(LS_WS_DATE, todayWs()); } catch (e) {} },
+    // 作っている作品の WS（「はじめる」を押したときに決める。日をまたいで「つづきから」再開しても変わらない）
+    sessionWs: function () { var v = lsGet(LS_SESSION_WS); return WS_RE.test(v || '') ? v : null; },
+    startSession: function (v) { try { localStorage.setItem(LS_SESSION_WS, v); } catch (e) {} },
     inArea: function (lat, lon) {
       return isFinite(lat) && isFinite(lon) && lat >= AREA.south && lat <= AREA.north && lon >= AREA.west && lon <= AREA.east;
     },

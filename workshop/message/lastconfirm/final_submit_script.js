@@ -28,7 +28,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   function loadData() {
-    data.ws = B.currentWs();
+    data.ws = B.sessionWs() || B.currentWs();   // 「はじめる」を押したときに決めた WS（前からの途中の作品は今の WS）
     var h = readJSON('bosai_hazardMapLog');
     var L0 = h.location;
     data.location = (L0 && B.inArea(+L0.lat, +L0.lon)) ? { lat: +L0.lat, lon: +L0.lon } : null;

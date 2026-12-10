@@ -87,12 +87,19 @@ async function flow(label, viewport, data) {
   };
   watch(page);
 
-  // ---- スタート画面：WS なし → 「はじめる」を押せない ----
+  // ---- スタート画面：?ws なし → 今日（日本時間）の日付が WS になり、「はじめる」を押せる ----
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, "");
+  const todayName = `${+today.slice(0, 4)}/${+today.slice(4, 6)}/${+today.slice(6)}`;
   await page.goto(`${APP}/workshop/start/index.html?worker=${encodeURIComponent(WORKER)}`);
+  await page.waitForSelector("#startBtn", { state: "visible" });
+  run.checks.noWs = { startEnabled: await page.locator("#startBtn").isEnabled(), shown: (await page.locator("#wsName").innerText()).trim() };
+  run.checks.noWs.today = run.checks.noWs.shown.includes(todayName);
+  await shot(page, run, "S0_start_today");
+  // ?ws の形がちがうときだけ「はじめる」を押せない
+  await page.goto(`${APP}/workshop/start/index.html?ws=${encodeURIComponent("bad ws!")}`);
   await page.waitForSelector("#viewNoWs", { state: "visible" });
-  run.checks.noWs = { startDisabled: await page.locator("#viewNoWs .btn--primary").isDisabled(), msg: (await page.locator("#noWsMsg").innerText()).replace(/\s+/g, "") };
-  await shot(page, run, "S0_start_no_ws");
-  step(`スタート（WS なし）：はじめるを押せない=${run.checks.noWs.startDisabled}、「${run.checks.noWs.msg}」`);
+  run.checks.badWsBlocked = await page.locator("#viewNoWs .btn--primary").isDisabled();
+  step(`スタート（?ws なし）：はじめるを押せる=${run.checks.noWs.startEnabled}、「${run.checks.noWs.shown}」（今日 ${todayName}=${run.checks.noWs.today}）、?ws の形がちがうと押せない=${run.checks.badWsBlocked}`);
 
   // ---- スタート画面：?ws= あり ----
   await page.goto(`${APP}/workshop/start/index.html?ws=${encodeURIComponent(WS)}`);
@@ -418,10 +425,11 @@ for (const r of report.runs) {
   if (r.errors.length) problems.push(`[${r.label}] JSエラー: ${r.errors.join(" / ")}`);
   if (r.otherWorkerHosts.length) problems.push(`[${r.label}] ほかの版の Worker にアクセスした: ${r.otherWorkerHosts.join(", ")}`);
   if (!r.deleted) problems.push(`[${r.label}] テスト作品を削除できていない`);
-  if (!c.noWs.startDisabled) problems.push(`[${r.label}] WS なしで「はじめる」を押せてしまう`);
+  if (!c.noWs.startEnabled || !c.noWs.today) problems.push(`[${r.label}] ?ws なしで今日の日付の WS にならない ${JSON.stringify(c.noWs)}`);
+  if (!c.badWsBlocked) problems.push(`[${r.label}] ?ws の形がちがうのに「はじめる」を押せてしまう`);
   if (c.wsSaved !== WS || !c.wsShown.includes(WS)) problems.push(`[${r.label}] WS を覚えていない／表示していない ${c.wsSaved} ${c.wsShown}`);
   if (c.hazardOptions !== 8 || !c.emptyNextBlocked || !c.outOfAreaBlocked || !c.pinInArea) problems.push(`[${r.label}] ① 記録がおかしい ${JSON.stringify({ n: c.hazardOptions, empty: c.emptyNextBlocked, out: c.outOfAreaBlocked, pin: c.pinInArea })}`);
-  if (!c.resumeWs.includes(WS)) problems.push(`[${r.label}] ?ws なしで開き直したときに覚えた WS を使っていない`);
+  if (!c.resumeWs.includes(WS)) problems.push(`[${r.label}] ?ws なしで開き直したときに、はじめたときの WS を使っていない`);
   if (c.stepper !== "ハザードマップ/マーブリング/コラージュ/メッセージ") problems.push(`[${r.label}] ステップ表示がおかしい ${c.stepper}`);
   if (c.marblingMapBtn !== 1) problems.push(`[${r.label}] マーブリングに「ハザードマップ」ボタンがない`);
   if (c.marblingPalette !== 4 || c.collagePalette !== 4) problems.push(`[${r.label}] パレットの切り替えがない ${c.marblingPalette}/${c.collagePalette}`);

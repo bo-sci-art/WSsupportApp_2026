@@ -209,3 +209,18 @@
   - 作品の一覧の高さ：iPad 横 271px → 597px、縦 631px → 957px（絞り込みを閉じているとき）
 - **どのファイルを**：`workshop/present/index.html`・`script.js`・`style.css`、`tools/e2e_flow.mjs`（開け閉めと「絞り込み中」を確かめる）
 - **確認**：手元の Worker で `tools/e2e_flow.mjs`（Chromium・横と縦）→ 問題なし
+
+## WS の名前を日付で自動につけるようにした（2026/12/10）
+
+- **なぜ**：WS の回ごとに、各 iPad で `?ws=` つきの URL を開く手間をなくすため。WS の名前は、もともと日付（例：`20261212`）にしていた。
+- **何を**
+  - WS の名前は、「はじめる」を押した日（日本時間）の 8 桁が自動でつく。URL も設定もいらない
+  - 作品の WS は「はじめる」を押したときに決める（`bosai_sessionWs`。「さいしょから」で消える）。日をまたいで「つづきから」再開しても変わらない
+  - スタート画面を `?ws=<名前>` で開いたときは、その日のうちだけその名前を使う（`bosai_ws`・`bosai_wsDate`）。同じ日に 2 回 WS をするときなどに使う。次の日からは自動で日付にもどる
+  - `?ws` がないときに「はじめる」を押せない、という動きはなくした（`?ws` の形がちがうときだけ押せない）
+  - 画面に出す WS の名前：`WS_NAMES` にない 8 桁の日付は「2026/12/12 WS」と出す
+  - `tools/make_ws_qr.mjs`：スタート画面の QR は `?ws` をつけない（日付と別の名前のときだけ `--with-ws`）。マップの QR はその日の `?ws=` つき
+  - Worker・データベースは変えていない
+- **どのファイルを**：`workshop/common/config.js`（`todayWs`・`currentWs`・`setWs`・`sessionWs`・`startSession`・`wsName`）、`workshop/start/`、`workshop/message/lastconfirm/final_submit_script.js`、`config.js` を読む全ページの `?v=`、`tools/make_ws_qr.mjs`・`tools/e2e_flow.mjs`、`README.md`
+- **確認**：手元の Worker で `tools/e2e_flow.mjs`（Chromium・横と縦）→ 問題なし（`?ws` なしで今日の WS になり「はじめる」を押せる・形のちがう `?ws` では押せない）。前の日に `?ws` で開いた記録があっても今日は日付になること、日をまたいで再開しても作品の WS が変わらないことも確かめた
+- **注意**：当日、本番の動作確認で `?ws=test` を開いた iPad は、その日のうちは `test` になる。当日に確かめるときは `?ws` をつけずに開いて、試しの作品は管理画面で消す

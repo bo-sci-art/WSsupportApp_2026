@@ -25,9 +25,9 @@
         <button class="btn btn--primary" id="closedMapBtn" type="button">防災行動マップを見る</button>
       </div>
 
-      <!-- URL に WS 名がない・形がちがうとき -->
+      <!-- URL の ?ws= の形がちがうとき（?ws がなければ今日の日付が WS になるので、ここは出ない） -->
       <div class="view" id="viewNoWs" hidden>
-        <p class="note note--warn" id="noWsMsg">運営スタッフに声をかけてください<br><small>（URL に WS 名がついていません）</small></p>
+        <p class="note note--warn" id="noWsMsg">運営スタッフに声をかけてください<br><small>（URL の WS 名の形がちがいます）</small></p>
         <button class="btn btn--primary" type="button" disabled>はじめる</button>
         <button class="btn btn--sub" data-go-map type="button">防災行動マップを見る</button>
       </div>
@@ -67,7 +67,7 @@
     </div>
   </div>
 
-<script src="../common/config.js?v=r1212-1"></script>
-<script src="./start.js?v=r1212-2"></script>
+<script src="../common/config.js?v=r1212-2"></script>
+<script src="./start.js?v=r1212-3"></script>
 </body>
 </html>

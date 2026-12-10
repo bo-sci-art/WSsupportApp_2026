@@ -1,7 +1,8 @@
 // workshop/start/start.js：スタート画面（箕輪小版 workshop/start/index.html の仕組みを大人向けに。見た目は 10/18 版の導入ページと同じ）
 //   はじめる／つづきから／さいしょから（確認つき）／登録済みなら「さいしょから」と「マップを見る」／受付停止中はマップだけ
-//   URL の ?ws= を読み、正しければこの iPad に覚える（bosai_ws）。?ws がなければ覚えている WS を使う。
-//   どちらもない・形がちがうときは「はじめる」を押せない
+//   WS（作品の名札）は、ふつうは今日（日本時間）の8桁（2026/12/10 から。それまでは URL の ?ws= が必要だった）。
+//   URL に ?ws= があれば、その日のうちはそちらを使う（同じ日に2回 WS をするときなど）。?ws の形がちがうときだけ「はじめる」を押せない。
+//   作品の WS は「はじめる」を押したときに決める（bosai_sessionWs）。日をまたいで「つづきから」再開しても変わらない
 (function () {
   var B = window.BOSAI;
   var FIRST_URL = '../map/app/index.html';
@@ -21,16 +22,17 @@
   var params = new URLSearchParams(location.search);
   var qWs = params.has('ws') ? (params.get('ws') || '').trim() : null;
   var ws = null, wsError = '';
-  if (qWs !== null) {
+  if (qWs !== null && qWs !== '') {
     if (B.wsOk(qWs)) { ws = qWs; B.setWs(ws); }
     else wsError = 'URL の WS 名の形がちがいます';
   } else {
-    ws = B.currentWs();
-    if (!ws) wsError = 'URL に WS 名がついていません';
+    ws = B.currentWs();   // その日に ?ws= で開いた名前、なければ今日の日付
   }
-  if (ws) { $('wsName').textContent = 'WS：' + B.wsName(ws); $('wsName').hidden = false; }
+  // 途中の作品があるときは、その作品の WS を出す（「はじめる」を押した日の WS）
+  var shownWs = B.sessionWs() || ws;
+  if (shownWs) { $('wsName').textContent = 'WS：' + B.wsName(shownWs); $('wsName').hidden = false; }
 
-  function mapUrl() { return '../present/index.html' + (ws ? '?ws=' + encodeURIComponent(ws) : ''); }
+  function mapUrl() { return '../present/index.html' + (shownWs ? '?ws=' + encodeURIComponent(shownWs) : ''); }
 
   // ---------- 前の人のデータを消す（「さいしょから」を押したときだけ） ----------
   function resetWorkshopSession() {
@@ -56,7 +58,10 @@
   }
   function startFresh(btn) {
     if (btn) btn.disabled = true;
-    resetWorkshopSession().then(function () { location.href = FIRST_URL; });
+    resetWorkshopSession().then(function () {
+      B.startSession(ws);   // この作品の WS を、ここで決める
+      location.href = FIRST_URL;
+    });
   }
   function ask(text, onYes) {
     $('confirmText').textContent = text;
