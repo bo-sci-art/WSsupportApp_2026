@@ -1,6 +1,6 @@
 # 防災アート WS 支援アプリ（大人向け・綱島・日吉）
 
-公開 URL：https://bo-sci-art.github.io/WSspportApp_2026/
+公開 URL：https://bo-sci-art.github.io/WSsupportApp_2026/
 
 ハザードマップでまちを読み、マーブリングとコラージュで防災のメッセージを作品にして、防災行動マップに登録するワークショップのアプリです。画面は GitHub Pages の静的ファイル（ビルド不要）、作品の保存は Cloudflare Worker（D1：文章・地点、R2：画像）です。
 

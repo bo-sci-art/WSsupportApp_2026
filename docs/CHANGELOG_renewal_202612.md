@@ -224,3 +224,12 @@
 - **どのファイルを**：`workshop/common/config.js`（`todayWs`・`currentWs`・`setWs`・`sessionWs`・`startSession`・`wsName`）、`workshop/start/`、`workshop/message/lastconfirm/final_submit_script.js`、`config.js` を読む全ページの `?v=`、`tools/make_ws_qr.mjs`・`tools/e2e_flow.mjs`、`README.md`
 - **確認**：手元の Worker で `tools/e2e_flow.mjs`（Chromium・横と縦）→ 問題なし（`?ws` なしで今日の WS になり「はじめる」を押せる・形のちがう `?ws` では押せない）。前の日に `?ws` で開いた記録があっても今日は日付になること、日をまたいで再開しても作品の WS が変わらないことも確かめた
 - **注意**：当日、本番の動作確認で `?ws=test` を開いた iPad は、その日のうちは `test` になる。当日に確かめるときは `?ws` をつけずに開いて、試しの作品は管理画面で消す
+
+## リポジトリの名前を WSsupportApp_2026 に直す準備（2026/12/10）
+
+- **なぜ**：リポジトリの名前が `WSspportApp_2026`（support のつづりちがい）だったので、`WSsupportApp_2026` に変える。
+  名前を変えると GitHub Pages の URL が `https://bo-sci-art.github.io/WSsupportApp_2026/` に変わり、**古い URL は転送されない（404）**。
+- **何を**
+  - `workshop/map/app/detail/script.js`：防災資源（避難場所など）を raw.githubusercontent.com（リポジトリ名入り）ではなく、同じサイトの `data/` から読むようにした（名前を変える前でも後でも動く）
+  - `README.md`・`tools/make_ws_qr.mjs`：公開 URL を新しい名前に
+  - Worker の CORS（`ALLOWED_ORIGINS = https://bo-sci-art.github.io`）はドメインだけなので変えない。iPad に保存されたデータもドメインごとなので消えない

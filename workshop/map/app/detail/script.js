@@ -151,7 +151,8 @@ document.querySelectorAll(".chip").forEach(c => {
 });
 
 /* ===== 周辺の防災資源（避難場所・拠点・給水所）※既定は非表示・トグルで表示 ===== */
-const RES_DATA_BASE = "https://raw.githubusercontent.com/bo-sci-art/WSspportApp_2026/main/data";
+// 防災資源（避難場所など）は同じサイトの data/ から読む（リポジトリ名に左右されないように。2026/12/10）
+const RES_DATA_BASE = "../../../../data";
 const RES_DEFS = {
   shelters: { file:"bousai_shelters.geojson", color:"#2e9e5b", label:"指定緊急避難場所" },
   bases:    { file:"bousai_bases.geojson",    color:"#2f6fb0", label:"地域防災拠点" },

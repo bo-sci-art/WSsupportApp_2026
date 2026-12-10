@@ -1,7 +1,7 @@
 // WS 当日に使う URL の QR コードを作る
 //
 // 使い方:
-//   node tools/make_ws_qr.mjs <WSの名前> [--with-ws] [--base https://bo-sci-art.github.io/WSspportApp_2026]
+//   node tools/make_ws_qr.mjs <WSの名前> [--with-ws] [--base https://bo-sci-art.github.io/WSsupportApp_2026]
 //   例）node tools/make_ws_qr.mjs 20261212
 //
 // 2026/12/10 から、WS の名前は「はじめる」を押した日（日本時間）の8桁が自動でつく。
@@ -19,7 +19,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const args = process.argv.slice(2);
-const base = (args.includes("--base") ? args[args.indexOf("--base") + 1] : "https://bo-sci-art.github.io/WSspportApp_2026").replace(/\/+$/, "");
+const base = (args.includes("--base") ? args[args.indexOf("--base") + 1] : "https://bo-sci-art.github.io/WSsupportApp_2026").replace(/\/+$/, "");
 const ws = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--base");
 const WITH_WS = args.includes("--with-ws");
 if (!ws || !/^[A-Za-z0-9_-]{1,40}$/.test(ws)) {
