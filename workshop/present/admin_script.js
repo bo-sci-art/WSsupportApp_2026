@@ -90,6 +90,8 @@
   // ---------------- 表示用の言葉 ----------------
   function listOf(v) { return B.splitList(v); }
   function joinList(v) { return listOf(v).join("・"); }
+  // いつの行動か：保存されている値（事前／災害時／復旧時）を、画面の表記（災害前／災害時／災害後）にして並べる
+  function phaseNames(v) { return listOf(v).map(function (x) { return B.phaseLabel(x); }).join("・"); }
   function jstDate(iso) {
     if (!iso) return "";
     var d = new Date(iso);
@@ -182,7 +184,7 @@
       tr.appendChild(cell("c-num", p.field_25 || ""));
       tr.appendChild(cell("td-title", p.Message || "（タイトルなし）"));
       tr.appendChild(cell("c-place", joinList(p.field_24)));
-      tr.appendChild(cell("c-phase", joinList(p.field_23)));
+      tr.appendChild(cell("c-phase", phaseNames(p.field_23)));
       tr.appendChild(cell("c-date", jstDate(p.created_at)));
       tr.appendChild(tdStatus);
       var tdUpd = cell("c-upd");
@@ -379,14 +381,15 @@
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
   // 選択肢を作る（作品ごと）。作品にもとからある、今の選択肢にない値は「古い値」として足す（チェックしたまま保存すれば残る）
-  function buildChoices(boxId, name, options, legacy) {
+  // labelOf：画面に出す文字（いつの行動かは phaseLabel で読み替える。保存する値 input.value は変えない）
+  function buildChoices(boxId, name, options, legacy, labelOf) {
     var box = $(boxId);
     box.textContent = "";
     options.concat(legacy).forEach(function (v, i) {
       var isOld = i >= options.length;
       var lb = document.createElement("label"); lb.className = "ef-choice" + (isOld ? " ef-old" : "");
       var input = document.createElement("input"); input.type = "checkbox"; input.name = name; input.value = v;
-      var span = document.createElement("span"); span.textContent = v;
+      var span = document.createElement("span"); span.textContent = labelOf ? labelOf(v) : v;
       lb.appendChild(input); lb.appendChild(span);
       if (isOld) { var sm = document.createElement("small"); sm.textContent = "古い値"; lb.appendChild(sm); }
       box.appendChild(lb);
@@ -491,7 +494,7 @@
       }
     };
     editing.pin = editing.orig.pin;
-    buildChoices("efPhases", "efPhase", PHASE_VALUES, phaseOld);
+    buildChoices("efPhases", "efPhase", PHASE_VALUES, phaseOld, B.phaseLabel);
     buildChoices("efHazards", "efHazard", B.HAZARDS, hazardOld);
     $("editTitle").textContent = "作品の確認・修正（id " + p.id + "）";
     var src = B.imageUrl(p);
@@ -551,7 +554,8 @@
   }
   function showValue(k, v) {
     if (!v) return '<span class="dlg-none">（なし）</span>';
-    if (k === "field_23" || k === "field_24") return esc(joinList(v));
+    if (k === "field_23") return esc(phaseNames(v));
+    if (k === "field_24") return esc(joinList(v));
     if (k === "ws") return esc(B.wsName(v) + (B.WS_NAMES[v] ? "（" + v + "）" : ""));
     if (k === "pin") { var pp = parsePin(v); return pp ? esc("北緯 " + pp.lat + "・東経 " + pp.lon) : esc(v); }
     return esc(v);

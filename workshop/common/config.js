@@ -55,10 +55,13 @@ var REGISTRATION_OPEN = true;
   var HAZARDS = ['洪水（外水氾濫）', '内水氾濫', '高潮', '津波', '土砂災害（急傾斜地の崩壊）', '液状化危険度', '地震の揺れ（震度）', '地震火災（焼失棟数）'];
 
   // いつの行動か（保存する値と、画面の説明）
+  //   value は D1 の field_23 に保存する値。Worker の PHASES と同じで、過去の作品にもこの値が入っているので変えない。
+  //   画面に出すのは label と desc（2026/12/11：当日の資料に合わせて「災害前／災害時／災害後」に）。
+  //   value → label の読み替えは phaseLabel() で行う（④・確認画面・防災行動マップの絞り込み・管理画面で共通）
   var PHASES = [
-    { value: '事前',   label: '事前',   desc: '災害が起きる前の備え',   key: 'prior' },
-    { value: '災害時', label: '災害時', desc: '命を守る・避難する',     key: 'during' },
-    { value: '復旧時', label: '復旧時', desc: '暮らしを取り戻す',       key: 'recovery' }
+    { value: '事前',   label: '災害前', desc: '備える',             key: 'prior' },
+    { value: '災害時', label: '災害時', desc: '逃げる・身を守る',   key: 'during' },
+    { value: '復旧時', label: '災害後', desc: '暮らしを取り戻す',   key: 'recovery' }
   ];
 
   // 端末に保存する名前（スタート画面の「さいしょから」で消すもの）

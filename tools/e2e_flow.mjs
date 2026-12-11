@@ -223,7 +223,9 @@ async function flow(label, viewport, data) {
   await page.fill("#f-title", data.title);
   await page.fill("#f-marbling", data.marbling);
   await page.fill("#f-collage", data.collage);
-  for (const ph of data.phases) await page.locator("#f-phases .phase", { hasText: ph }).first().click();
+  // いつの行動か：保存する値（事前／災害時／復旧時）で選ぶ。画面の表記は「災害前／災害時／災害後」（2026/12/11）
+  run.checks.phaseLabels = await page.evaluate(() => [...document.querySelectorAll("#f-phases .phase")].map(l => l.querySelector(".phase__name").textContent + ":" + l.querySelector(".phase__desc").textContent).join("/"));
+  for (const ph of data.phases) await page.locator(`#f-phases input[value="${ph}"]`).click();
   run.checks.phaseSingle = await page.locator("#f-phases input:checked").count() === 1 && await page.locator("#f-phases input[type=radio]").count() === 3;
   run.checks.nameLabel = (await page.locator("#fld-name .fld__label").innerText()).includes("ペンネーム") && !(await page.locator("#fld-name").innerText()).includes("本名") && await page.locator("#f-body").count() === 0;
   await page.fill("#f-name", "  " + data.name + "  ");
@@ -436,6 +438,7 @@ for (const r of report.runs) {
   if (!/1つ戻す/.test(c.collageWords) || !/左右反転/.test(c.collageWords) || !/削除/.test(c.collageWords)) problems.push(`[${r.label}] コラージュの言葉が大人向けでない ${c.collageWords}`);
   if (r.restore.stampsAfter !== r.restore.stampsBefore) problems.push(`[${r.label}] スタンプが復元されない`);
   if (c.returnNotice !== 1) problems.push(`[${r.label}] マーブリングを直すときの案内が出ない`);
+  if (c.phaseLabels !== "災害前:備える/災害時:逃げる・身を守る/災害後:暮らしを取り戻す") problems.push(`[${r.label}] ④ のいつの行動かの表記がちがう ${c.phaseLabels}`);
   if (!c.phaseSingle || !c.nameLabel) problems.push(`[${r.label}] ④ のいつの行動か（1つ）・ペンネームの欄がおかしい`);
   if (!c.msgEmptyBlocked || !c.msgRestored || !c.zoom) problems.push(`[${r.label}] ④ メッセージがおかしい ${JSON.stringify({ empty: c.msgEmptyBlocked, restored: c.msgRestored, zoom: c.zoom })}`);
   if (r.viewport.width > r.viewport.height ? !c.msgLayout.side : !c.msgLayout.stacked) problems.push(`[${r.label}] ④ の配置（左右／上下）がおかしい ${JSON.stringify(c.msgLayout)}`);
